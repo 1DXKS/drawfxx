@@ -1,15 +1,12 @@
 #pragma once
+#include <juce_audio_utils/juce_audio_utils.h>
 #include <juce_dsp/juce_dsp.h>
+#include <array>
 
-// Efecto PHONE: banda 300 Hz - 3.4 kHz + soft clipping
-class PhoneEngine
-{
-public:
-    void prepare (const juce::dsp::ProcessSpec& spec);
-    void reset();
-    void process (juce::AudioBuffer<float>& buffer, float amount);
+enum Fx { fxThrow, fxReverse, fxStutter, fxTape, fxDemon, fxDoubler, fxPhone, fxHarmony, numFx };
+constexpr int curveSize = 1000;
+using Curves = std::array<std::array<float, curveSize>, numFx>;
 
-private:
-    juce::dsp::StateVariableTPTFilter<float> highPass, lowPass;
-    juce::SmoothedValue<float> mix;
-};
+// Aplica las curvas dibujadas sobre el clip (estereo) y devuelve el resultado
+juce::AudioBuffer<float> renderClip (const juce::AudioBuffer<float>& clip, double sampleRate,
+                                     double bpm, const Curves& curves);

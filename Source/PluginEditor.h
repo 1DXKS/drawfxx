@@ -1,5 +1,4 @@
 #pragma once
-#include <array>
 #include "PluginProcessor.h"
 #include "CustomLookAndFeel.h"
 #include "WaveformCanvas.h"
@@ -14,6 +13,7 @@ public:
 
     void paint (juce::Graphics& g) override;
     void resized() override;
+    void mouseDrag (const juce::MouseEvent& e) override;
 
 private:
     void timerCallback() override;
@@ -21,10 +21,9 @@ private:
     DrawFxProcessor& processor_;
     DrawFxLookAndFeel lookAndFeel;
     WaveformCanvas canvas;
-    std::array<juce::TextButton, 8> pills;
-    juce::Slider phoneSlider { juce::Slider::LinearHorizontal, juce::Slider::TextBoxRight };
-    juce::AudioProcessorValueTreeState::SliderAttachment phoneAttachment;
-    juce::Colour accent { 0xff00e5ff };
+    std::array<juce::TextButton, numFx> pills;
+    juce::TextButton playButton { "PLAY" }, clearButton { "BORRAR" }, dragButton { "ARRASTRAR A REAPER" };
+    bool dragging = false;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DrawFxEditor)
 };

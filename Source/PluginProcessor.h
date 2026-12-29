@@ -1,5 +1,4 @@
 #pragma once
-#include <juce_audio_utils/juce_audio_utils.h>
 #include <atomic>
 #include "FXEngines.h"
 
@@ -9,7 +8,7 @@ public:
     DrawFxProcessor();
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
-    void releaseResources() override { phone.reset(); }
+    void releaseResources() override { playing = false; }
     bool isBusesLayoutSupported (const BusesLayout& layouts) const override;
     void processBlock (juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
@@ -24,17 +23,26 @@ public:
     void setCurrentProgram (int index) override { juce::ignoreUnused (index); }
     const juce::String getProgramName (int index) override { juce::ignoreUnused (index); return "Default"; }
     void changeProgramName (int index, const juce::String& name) override { juce::ignoreUnused (index, name); }
-    void getStateInformation (juce::MemoryBlock& destData) override;
-    void setStateInformation (const void* data, int sizeInBytes) override;
+    void getStateInformation (juce::MemoryBlock& destData) override { juce::ignoreUnused (destData); destData.reset(); }
+    void setStateInformation (const void* data, int sizeInBytes) override { juce::ignoreUnused (data, sizeInBytes); playing = false; }
 
-    juce::AudioProcessorValueTreeState state;
-    std::atomic<float> outputPeak { 0.0f };
+    bool loadClip (const juce::File& file);
+    void render();
+    void togglePlay();
+
+    // Solo se usan desde la interfaz
+    juce::AudioBuffer<float> clip, rendered;
+    Curves curves {};
+    double clipRate = 44100.0;
+
+    std::atomic<bool> playing { false };
+    std::atomic<double> position { 0.0 };
     std::atomic<double> hostBpm { 120.0 };
 
 private:
-    static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();
-    std::atomic<float>* phoneAmount = nullptr;
-    PhoneEngine phone;
+    juce::AudioBuffer<float> playback;   // copia que lee el hilo de audio
+    juce::SpinLock playbackLock;
+    double hostRate = 44100.0;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DrawFxProcessor)
 };
