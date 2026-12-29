@@ -37,8 +37,8 @@ void DrawFxProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Midi
     juce::ignoreUnused (midi);
     juce::ScopedNoDenormals noDenormals;
 
-    if (auto* playHead = getPlayHead())
-        if (const auto position = playHead->getPosition())
+    if (auto* hostPlayHead = getPlayHead())
+        if (const auto position = hostPlayHead->getPosition())
             if (const auto bpm = position->getBpm())
                 hostBpm.store (*bpm);
 

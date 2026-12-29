@@ -5,7 +5,7 @@
 #include "WaveformCanvas.h"
 
 class DrawFxEditor final : public juce::AudioProcessorEditor,
-                           public juce::FileDragAndDropContainer,
+                           public juce::DragAndDropContainer,
                            private juce::Timer
 {
 public:
